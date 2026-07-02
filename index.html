@@ -1,0 +1,2799 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>🍽️ Menu Sehat 7 Hari</title>
+
+    <!-- ===== PWA MANIFEST ===== -->
+    <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIk1lbnUgU2VoYXQgNyBIYXJpIiwKICAic2hvcnRfbmFtZSI6ICJNZW51IFNlaGF0IiwKICAiZGVzY3JpcHRpb24iOiAiQXBsaWthc2kgbWVudSBzZWhhdCA3IGhhcmkiLAogICJzdGFydF91cmwiOiAiLiIsCiAgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiIzJlN2QzMiIsCiAgInRoZW1lX2NvbG9yIjogIiMyZTdkMzIiLAogICJpY29ucyI6IFsKICAgIHsKICAgICAgInNyYyI6ICJkYXRhOmltYWdlL3N2Zyt4bWwsJTNDc3ZnIHhtbG5zPSdodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2Zycgdmlld0JveD0nMCAwIDUxMiA1MTInJTNFJTNDcmVjdCB3aWR0aD0nNTEyJyBoZWlnaHQ9JzUxMicgcng9JzUwJyBmaWxsPSclMjMyZTdkMzInLyUzRSUzQ3RleHQgeD0nMjU2JyB5PSczMjAnIGZvbnQtc2l6ZT0nMjUwJyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmaWxsPSd3aGl0ZSclM0UlQzAlQkYlM0MvdGV4dCUzRSUzQy9zdmclM0UiLAogICAgICAic2l6ZXMiOiAiNTEyeDUxMiIsCiAgICAgICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiLAogICAgICAicHVycG9zZSI6ICJhbnkgbWFzayBhbnlsYW5nIgogICAgfQogIF0KfQ==">
+
+    <!-- ===== FIREBASE SDK ===== -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js">
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js">
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js">
+    </script>
+
+    <!-- ===== LIBRARY CHART.JS ===== -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+
+    <!-- ===== LIBRARY html2pdf ===== -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js">
+    </script>
+
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f7f0;
+            color: #1e3a2f;
+            padding: 20px;
+            min-height: 100vh;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        body.dark-mode {
+            background: #1a2a1f;
+            color: #e8f5e9;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* ===== LANGUAGE TOGGLE ===== */
+        .lang-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            background: rgba(46, 125, 50, 0.9);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            backdrop-filter: blur(5px);
+        }
+
+        .lang-toggle:hover {
+            transform: scale(1.05);
+            background: #2e7d32;
+        }
+
+        body.dark-mode .lang-toggle {
+            background: rgba(46, 125, 50, 0.85);
+        }
+
+        /* ===== HEADER ===== */
+        .app-header {
+            background: linear-gradient(135deg, #2e7d32, #43a047);
+            color: white;
+            padding: 30px 25px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 25px rgba(46, 125, 50, 0.3);
+            position: relative;
+        }
+
+        .app-header h1 {
+            font-size: 2rem;
+            letter-spacing: 1px;
+        }
+
+        .app-header p {
+            opacity: 0.9;
+            margin-top: 6px;
+            font-size: 1rem;
+        }
+
+        .app-header .badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+
+        .header-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .header-controls button {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .header-controls button:hover {
+            background: rgba(255, 255, 255, 0.35);
+            transform: translateY(-2px);
+        }
+
+        /* ===== AUTH SECTION ===== */
+        .auth-section {
+            background: white;
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        body.dark-mode .auth-section {
+            background: #2a3d2e;
+        }
+
+        .auth-section .auth-status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .auth-section .auth-status .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #2e7d32;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .auth-section .auth-status .user-info {
+            font-weight: 600;
+        }
+
+        .auth-section .auth-status .user-info .email {
+            font-weight: 400;
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        body.dark-mode .auth-section .auth-status .user-info .email {
+            color: #aaa;
+        }
+
+        .auth-section .auth-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .auth-section .auth-buttons button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .auth-section .auth-buttons .btn-login {
+            background: #2e7d32;
+            color: white;
+        }
+
+        .auth-section .auth-buttons .btn-login:hover {
+            background: #1b5e20;
+            transform: translateY(-2px);
+        }
+
+        .auth-section .auth-buttons .btn-logout {
+            background: #ef5350;
+            color: white;
+        }
+
+        .auth-section .auth-buttons .btn-logout:hover {
+            background: #d32f2f;
+            transform: translateY(-2px);
+        }
+
+        .auth-section .auth-buttons .btn-google {
+            background: #4285F4;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .auth-section .auth-buttons .btn-google:hover {
+            background: #3367d6;
+            transform: translateY(-2px);
+        }
+
+        .auth-section .sync-status {
+            font-size: 0.8rem;
+            color: #888;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        body.dark-mode .auth-section .sync-status {
+            color: #aaa;
+        }
+
+        .auth-section .sync-status .synced {
+            color: #2e7d32;
+        }
+
+        .auth-section .sync-status .syncing {
+            color: #ffb300;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        /* ===== CHART SECTION ===== */
+        .chart-section {
+            background: white;
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        body.dark-mode .chart-section {
+            background: #2a3d2e;
+        }
+
+        .chart-section h3 {
+            color: #2e7d32;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        body.dark-mode .chart-section h3 {
+            color: #81c784;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 250px;
+        }
+
+        /* ===== SHARE SECTION ===== */
+        .share-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin: 10px 0 20px 0;
+        }
+
+        .share-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .share-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .share-btn.whatsapp {
+            background: #25D366;
+            color: white;
+        }
+
+        .share-btn.facebook {
+            background: #1877F2;
+            color: white;
+        }
+
+        .share-btn.twitter {
+            background: #000000;
+            color: white;
+        }
+
+        .share-btn.copy {
+            background: #607d8b;
+            color: white;
+        }
+
+        /* ===== PROFIL USER ===== */
+        .profile-section {
+            background: white;
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 15px 30px;
+        }
+
+        body.dark-mode .profile-section {
+            background: #2a3d2e;
+        }
+
+        .profile-section .profile-label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .profile-section input,
+        .profile-section select {
+            padding: 6px 12px;
+            border-radius: 30px;
+            border: 2px solid #c8e6c9;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.3s ease;
+            background: white;
+        }
+
+        body.dark-mode .profile-section input,
+        body.dark-mode .profile-section select {
+            background: #1a2a1f;
+            color: #e8f5e9;
+            border-color: #2e7d32;
+        }
+
+        .profile-section input:focus,
+        .profile-section select:focus {
+            border-color: #2e7d32;
+        }
+
+        .profile-section .profile-save {
+            background: #2e7d32;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+
+        .profile-section .profile-save:hover {
+            background: #1b5e20;
+        }
+
+        /* ===== FILTER ===== */
+        .filter-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 25px;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        body.dark-mode .filter-section {
+            background: #2a3d2e;
+        }
+
+        .filter-section label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-section select {
+            padding: 8px 14px;
+            border-radius: 30px;
+            border: 2px solid #c8e6c9;
+            background: white;
+            font-size: 0.9rem;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        body.dark-mode .filter-section select {
+            background: #1a2a1f;
+            color: #e8f5e9;
+            border-color: #2e7d32;
+        }
+
+        .filter-section select:focus {
+            border-color: #2e7d32;
+        }
+
+        /* ===== NAV HARI ===== */
+        .day-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .day-btn {
+            background: white;
+            border: 2px solid #c8e6c9;
+            padding: 10px 18px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #2e7d32;
+            flex: 1 0 auto;
+            max-width: 100px;
+            text-align: center;
+        }
+
+        body.dark-mode .day-btn {
+            background: #2a3d2e;
+            color: #e8f5e9;
+            border-color: #2e7d32;
+        }
+
+        .day-btn:hover {
+            background: #e8f5e9;
+            transform: translateY(-2px);
+        }
+
+        body.dark-mode .day-btn:hover {
+            background: #3a5a3e;
+        }
+
+        .day-btn.active {
+            background: #2e7d32;
+            color: white;
+            border-color: #2e7d32;
+            box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+        }
+
+        .day-btn.hidden-day {
+            display: none;
+        }
+
+        /* ===== KARTU MENU ===== */
+        .menu-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            margin-bottom: 25px;
+            border-left: 6px solid #43a047;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode .menu-card {
+            background: #2a3d2e;
+            border-left-color: #66bb6a;
+        }
+
+        .menu-card .day-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #2e7d32;
+            margin-bottom: 4px;
+        }
+
+        body.dark-mode .menu-card .day-title {
+            color: #81c784;
+        }
+
+        .menu-card .day-sub {
+            font-size: 0.9rem;
+            color: #888;
+            margin-bottom: 20px;
+        }
+
+        body.dark-mode .menu-card .day-sub {
+            color: #aaa;
+        }
+
+        .menu-card .total-calories {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #e65100;
+            margin-bottom: 12px;
+            padding: 6px 14px;
+            background: #fff3e0;
+            border-radius: 30px;
+            display: inline-block;
+        }
+
+        body.dark-mode .menu-card .total-calories {
+            background: #4a2a1a;
+            color: #ffab91;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 12px 10px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            border-radius: 8px;
+        }
+
+        body.dark-mode .menu-item {
+            border-bottom-color: #3a5a3e;
+        }
+
+        .menu-item:hover {
+            background: #f5faf5;
+        }
+
+        body.dark-mode .menu-item:hover {
+            background: #3a5a3e;
+        }
+
+        .menu-item .icon {
+            font-size: 1.6rem;
+            min-width: 44px;
+            text-align: center;
+            background: #e8f5e9;
+            border-radius: 12px;
+            padding: 6px 0;
+        }
+
+        body.dark-mode .menu-item .icon {
+            background: #1a3a1e;
+        }
+
+        .menu-item .content {
+            flex: 1;
+        }
+
+        .menu-item .time {
+            font-weight: 700;
+            color: #2e7d32;
+            font-size: 0.85rem;
+        }
+
+        body.dark-mode .menu-item .time {
+            color: #81c784;
+        }
+
+        .menu-item .food {
+            font-size: 1rem;
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        .menu-item .calories {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        body.dark-mode .menu-item .calories {
+            color: #aaa;
+        }
+
+        .menu-item .calories span {
+            background: #fff3e0;
+            padding: 1px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            color: #e65100;
+        }
+
+        body.dark-mode .menu-item .calories span {
+            background: #4a2a1a;
+            color: #ffab91;
+        }
+
+        /* ===== CATATAN PRIBADI ===== */
+        .note-section {
+            margin-top: 16px;
+            padding: 14px 16px;
+            background: #fff8e1;
+            border-radius: 12px;
+            border-left: 4px solid #ffb300;
+        }
+
+        body.dark-mode .note-section {
+            background: #3a3a1a;
+            border-left-color: #ffb300;
+        }
+
+        .note-section textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #c8e6c9;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            resize: vertical;
+            min-height: 50px;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+
+        body.dark-mode .note-section textarea {
+            background: #1a2a1f;
+            color: #e8f5e9;
+            border-color: #2e7d32;
+        }
+
+        .note-section textarea:focus {
+            border-color: #ffb300;
+            outline: none;
+        }
+
+        .note-section .note-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .note-section .note-actions button {
+            padding: 6px 16px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .note-section .note-actions .btn-save-note {
+            background: #ffb300;
+            color: #1e3a2f;
+        }
+
+        .note-section .note-actions .btn-save-note:hover {
+            background: #ffa000;
+        }
+
+        .note-section .note-actions .btn-delete-note {
+            background: #ef5350;
+            color: white;
+        }
+
+        .note-section .note-actions .btn-delete-note:hover {
+            background: #d32f2f;
+        }
+
+        .note-section .note-actions .btn-sync-note {
+            background: #42a5f5;
+            color: white;
+        }
+
+        .note-section .note-actions .btn-sync-note:hover {
+            background: #1e88e5;
+        }
+
+        /* ===== DAFTAR BELANJA ===== */
+        .shopping-list-section {
+            background: white;
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-top: 20px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        body.dark-mode .shopping-list-section {
+            background: #2a3d2e;
+        }
+
+        .shopping-list-section h4 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            color: #2e7d32;
+        }
+
+        body.dark-mode .shopping-list-section h4 {
+            color: #81c784;
+        }
+
+        .shopping-list-section .shopping-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .shopping-list-section .shopping-items .item {
+            background: #e8f5e9;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        body.dark-mode .shopping-list-section .shopping-items .item {
+            background: #1a3a1e;
+            color: #e8f5e9;
+        }
+
+        .shopping-list-section .shopping-items .item input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #2e7d32;
+            cursor: pointer;
+        }
+
+        /* ===== TIPS MINUM ===== */
+        .drink-tips {
+            background: #e3f2fd;
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-top: 20px;
+            border-left: 6px solid #1565c0;
+        }
+
+        body.dark-mode .drink-tips {
+            background: #1a2a3a;
+            border-left-color: #42a5f5;
+            color: #e8f5e9;
+        }
+
+        .drink-tips h4 {
+            color: #0d47a1;
+            margin-bottom: 10px;
+        }
+
+        body.dark-mode .drink-tips h4 {
+            color: #64b5f6;
+        }
+
+        .drink-tips ul {
+            list-style: none;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 20px;
+        }
+
+        .drink-tips ul li::before {
+            content: "💧 ";
+        }
+
+        /* ===== MODAL RESEP ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            max-width: 550px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 30px;
+            position: relative;
+            animation: modalIn 0.3s ease;
+        }
+
+        body.dark-mode .modal-content {
+            background: #2a3d2e;
+            color: #e8f5e9;
+        }
+
+        @keyframes modalIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-close {
+            position: sticky;
+            top: 0;
+            float: right;
+            background: #f44336;
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: #d32f2f;
+        }
+
+        .modal-content h2 {
+            color: #2e7d32;
+            margin-bottom: 6px;
+        }
+
+        body.dark-mode .modal-content h2 {
+            color: #81c784;
+        }
+
+        .modal-content .modal-time {
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+        }
+
+        body.dark-mode .modal-content .modal-time {
+            color: #aaa;
+        }
+
+        .modal-content .modal-ingredients {
+            background: #f5faf5;
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin: 12px 0;
+        }
+
+        body.dark-mode .modal-content .modal-ingredients {
+            background: #1a3a1e;
+        }
+
+        .modal-content .modal-ingredients h4 {
+            margin-bottom: 8px;
+        }
+
+        .modal-content .modal-ingredients ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .modal-content .modal-ingredients ul li {
+            padding: 4px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-content .modal-ingredients ul li::before {
+            content: "•";
+            color: #2e7d32;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        body.dark-mode .modal-content .modal-ingredients ul li::before {
+            color: #81c784;
+        }
+
+        .modal-content .modal-steps {
+            margin-top: 12px;
+        }
+
+        .modal-content .modal-steps ol {
+            padding-left: 20px;
+        }
+
+        .modal-content .modal-steps ol li {
+            padding: 4px 0;
+        }
+
+        /* ===== PENGINGAT MAKAN ===== */
+        .reminder-section {
+            background: #fce4ec;
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-top: 20px;
+            border-left: 6px solid #e53935;
+        }
+
+        body.dark-mode .reminder-section {
+            background: #3a1a1a;
+            border-left-color: #ef5350;
+        }
+
+        .reminder-section h4 {
+            color: #c62828;
+            margin-bottom: 10px;
+        }
+
+        body.dark-mode .reminder-section h4 {
+            color: #ef9a9a;
+        }
+
+        .reminder-section .reminder-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .reminder-section input[type="time"] {
+            padding: 8px 14px;
+            border-radius: 30px;
+            border: 2px solid #c8e6c9;
+            font-size: 0.9rem;
+            outline: none;
+            background: white;
+        }
+
+        body.dark-mode .reminder-section input[type="time"] {
+            background: #1a2a1f;
+            color: #e8f5e9;
+            border-color: #2e7d32;
+        }
+
+        .reminder-section .btn-reminder {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .reminder-section .btn-reminder.set {
+            background: #e53935;
+            color: white;
+        }
+
+        .reminder-section .btn-reminder.set:hover {
+            background: #c62828;
+        }
+
+        .reminder-section .btn-reminder.clear {
+            background: #ef5350;
+            color: white;
+        }
+
+        .reminder-section .btn-reminder.clear:hover {
+            background: #d32f2f;
+        }
+
+        .reminder-section .reminder-status {
+            font-size: 0.9rem;
+            color: #888;
+            margin-top: 8px;
+        }
+
+        body.dark-mode .reminder-section .reminder-status {
+            color: #aaa;
+        }
+
+        /* ===== NOTIFICATION BANNER ===== */
+        .notification-banner {
+            display: none;
+            background: #ffcdd2;
+            color: #c62828;
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        body.dark-mode .notification-banner {
+            background: #3a1a1a;
+            color: #ef9a9a;
+        }
+
+        .notification-banner.show {
+            display: block;
+        }
+
+        .notification-banner button {
+            background: #e53935;
+            color: white;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .notification-banner button:hover {
+            background: #c62828;
+        }
+
+        /* ===== INSTALL BANNER PWA ===== */
+        .install-banner {
+            display: none;
+            background: #e8f5e9;
+            border-radius: 16px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            border: 2px solid #2e7d32;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        body.dark-mode .install-banner {
+            background: #2a3d2e;
+            border-color: #66bb6a;
+        }
+
+        .install-banner.show {
+            display: flex;
+        }
+
+        .install-banner .install-text {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .install-banner .install-btn {
+            background: #2e7d32;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .install-banner .install-btn:hover {
+            background: #1b5e20;
+        }
+
+        .install-banner .install-close {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #888;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 700px) {
+            .app-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .day-btn {
+                max-width: 70px;
+                font-size: 0.75rem;
+                padding: 8px 10px;
+            }
+
+            .menu-item {
+                flex-wrap: wrap;
+            }
+
+            .menu-item .icon {
+                min-width: 36px;
+                font-size: 1.3rem;
+            }
+
+            .drink-tips ul {
+                grid-template-columns: 1fr;
+            }
+
+            .menu-card {
+                padding: 18px;
+            }
+
+            .filter-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .modal-content {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            .profile-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .reminder-section .reminder-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .chart-container {
+                height: 180px;
+            }
+
+            .lang-toggle {
+                top: 10px;
+                right: 10px;
+                padding: 6px 12px;
+                font-size: 0.75rem;
+            }
+
+            .auth-section {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+
+            .auth-section .auth-status {
+                justify-content: center;
+            }
+
+            .auth-section .auth-buttons {
+                justify-content: center;
+            }
+        }
+
+        @media print {
+            .day-nav,
+            .filter-section,
+            .header-controls,
+            .drink-tips,
+            .shopping-list-section,
+            .reminder-section,
+            .note-section,
+            .profile-section,
+            .notification-banner,
+            .install-banner,
+            .share-section,
+            .chart-section,
+            .lang-toggle,
+            .auth-section {
+                display: none !important;
+            }
+
+            .menu-card {
+                page-break-inside: avoid;
+                border-left-color: #2e7d32 !important;
+                box-shadow: none !important;
+            }
+
+            body {
+                background: white !important;
+                color: black !important;
+                padding: 10px !important;
+            }
+
+            body.dark-mode .menu-card {
+                background: white !important;
+                color: black !important;
+            }
+
+            body.dark-mode .menu-card .day-title {
+                color: #2e7d32 !important;
+            }
+
+            body.dark-mode .menu-item .time {
+                color: #2e7d32 !important;
+            }
+
+            .app-header {
+                background: #2e7d32 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .menu-item .calories span {
+                background: #fff3e0 !important;
+                color: #e65100 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+
+        /* ===== ANIMASI ===== */
+        .fade-in {
+            animation: fadeUp 0.4s ease;
+        }
+
+        @keyframes fadeUp {
+            0% {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e8f5e9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2e7d32;
+            border-radius: 10px;
+        }
+        body.dark-mode ::-webkit-scrollbar-track {
+            background: #1a2a1f;
+        }
+        body.dark-mode ::-webkit-scrollbar-thumb {
+            background: #66bb6a;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== LANGUAGE TOGGLE ===== -->
+    <button class="lang-toggle" onclick="toggleLanguage()">🌐 EN/ID</button>
+
+    <div class="container">
+
+        <!-- ===== INSTALL BANNER PWA ===== -->
+        <div class="install-banner" id="installBanner">
+            <span class="install-text">📱 Install Aplikasi Menu Sehat</span>
+            <div>
+                <button class="install-btn" id="installBtn">Install Aplikasi</button>
+                <button class="install-close" onclick="closeInstallBanner()">✕</button>
+            </div>
+        </div>
+
+        <!-- ===== HEADER ===== -->
+        <header class="app-header">
+            <h1 id="appTitle">🍽️ Menu Sehat 7 Hari</h1>
+            <p id="appSubtitle">Seimbang • Praktis • Cocok untuk Semua Usia</p>
+            <span class="badge" id="appBadge">✨ Konsistensi > Intensitas</span>
+            <div class="header-controls">
+                <button onclick="toggleDarkMode()" id="darkModeBtn">🌙 Mode Gelap</button>
+                <button onclick="printMenu()" id="printBtn">🖨️ Cetak Menu</button>
+                <button onclick="showShoppingList()" id="shoppingBtn">🛒 Daftar Belanja</button>
+                <button onclick="exportPDF()" id="pdfBtn">📤 Export PDF</button>
+            </div>
+        </header>
+
+        <!-- ===== AUTH SECTION ===== -->
+        <div class="auth-section" id="authSection">
+            <div class="auth-status" id="authStatus">
+                <div class="avatar" id="userAvatar">👤</div>
+                <div class="user-info">
+                    <div id="userDisplayName">Belum Login</div>
+                    <div class="email" id="userEmail">Login untuk menyimpan data di cloud</div>
+                </div>
+            </div>
+            <div class="auth-buttons" id="authButtons">
+                <button class="btn-google" onclick="loginWithGoogle()" id="loginBtn">
+                    <span>🔑</span> Login dengan Google
+                </button>
+                <button class="btn-logout" onclick="logoutUser()" id="logoutBtn" style="display:none;">
+                    🚪 Logout
+                </button>
+            </div>
+            <div class="sync-status" id="syncStatus">
+                <span>☁️</span>
+                <span id="syncText">Local</span>
+            </div>
+        </div>
+
+        <!-- ===== NOTIFICATION BANNER ===== -->
+        <div class="notification-banner" id="notificationBanner">
+            <span id="notifText">🔔 Aktifkan notifikasi untuk pengingat makan!</span>
+            <button onclick="requestNotificationPermission()" id="notifAllowBtn">Izinkan Notifikasi</button>
+        </div>
+
+        <!-- ===== PROFIL USER ===== -->
+        <div class="profile-section">
+            <span class="profile-label" id="profileNameLabel">👤 Nama:</span>
+            <input type="text" id="userName" placeholder="Masukkan nama..." value="Pengguna Sehat">
+            <span class="profile-label" id="profileWeightLabel">⚖️ Berat Badan:</span>
+            <input type="number" id="userWeight" placeholder="kg" value="65" style="width:70px;">
+            <span class="profile-label" id="profileGoalLabel">🎯 Tujuan:</span>
+            <select id="userGoal">
+                <option value="maintain" id="goalMaintain">Menjaga Berat Badan</option>
+                <option value="lose" id="goalLose">Menurunkan Berat Badan</option>
+                <option value="gain" id="goalGain">Menaikkan Berat Badan</option>
+            </select>
+            <button class="profile-save" onclick="saveProfile()" id="profileSaveBtn">💾 Simpan Profil</button>
+            <span id="profileStatus" style="font-size:0.85rem;color:#888;"></span>
+        </div>
+
+        <!-- ===== SHARE SECTION ===== -->
+        <div class="share-section">
+            <button class="share-btn whatsapp" onclick="shareToWhatsApp()">💬 WhatsApp</button>
+            <button class="share-btn facebook" onclick="shareToFacebook()">📘 Facebook</button>
+            <button class="share-btn twitter" onclick="shareToTwitter()">🐦 Twitter</button>
+            <button class="share-btn copy" onclick="copyShareLink()">📋 Copy Link</button>
+        </div>
+
+        <!-- ===== CHART KALORI MINGGUAN ===== -->
+        <div class="chart-section">
+            <h3 id="chartTitle">📊 Grafik Kalori Mingguan</h3>
+            <div class="chart-container">
+                <canvas id="calorieChart"></canvas>
+            </div>
+        </div>
+
+        <!-- ===== FILTER ===== -->
+        <div class="filter-section">
+            <label id="dietLabel">
+                🥗 Diet:
+                <select id="dietFilter" onchange="applyFilter()">
+                    <option value="all" id="dietAll">Semua</option>
+                    <option value="vegetarian" id="dietVegetarian">Vegetarian</option>
+                    <option value="lowcarb" id="dietLowcarb">Rendah Karbo</option>
+                </select>
+            </label>
+            <label id="portionLabel">
+                📏 Porsi:
+                <select id="portionSize" onchange="applyPortion()">
+                    <option value="0.75" id="portionSmall">Kecil (75%)</option>
+                    <option value="1" selected id="portionNormal">Normal (100%)</option>
+                    <option value="1.25" id="portionLarge">Besar (125%)</option>
+                </select>
+            </label>
+        </div>
+
+        <!-- ===== NAV HARI ===== -->
+        <nav class="day-nav" id="dayNav">
+            <button class="day-btn active" data-day="0" id="daySen">Sen</button>
+            <button class="day-btn" data-day="1" id="daySel">Sel</button>
+            <button class="day-btn" data-day="2" id="dayRab">Rab</button>
+            <button class="day-btn" data-day="3" id="dayKam">Kam</button>
+            <button class="day-btn" data-day="4" id="dayJum">Jum</button>
+            <button class="day-btn" data-day="5" id="daySab">Sab</button>
+            <button class="day-btn" data-day="6" id="dayMin">Min</button>
+        </nav>
+
+        <!-- ===== KONTEN MENU ===== -->
+        <div id="menuContent">
+            <!-- Diisi oleh JavaScript -->
+        </div>
+
+        <!-- ===== PENGINGAT MAKAN ===== -->
+        <div class="reminder-section" id="reminderSection">
+            <h4 id="reminderTitle">🔔 Pengingat Makan</h4>
+            <div class="reminder-controls">
+                <span id="reminderSetLabel">Atur waktu:</span>
+                <input type="time" id="reminderTime" value="07:00">
+                <button class="btn-reminder set" onclick="setReminder()" id="reminderSetBtn">⏰ Set Pengingat</button>
+                <button class="btn-reminder clear" onclick="clearReminder()" id="reminderClearBtn">✕ Hapus</button>
+            </div>
+            <div class="reminder-status" id="reminderStatus">Belum ada pengingat diatur.</div>
+        </div>
+
+        <!-- ===== DAFTAR BELANJA ===== -->
+        <div id="shoppingListContainer" style="display:none;"></div>
+
+    </div>
+
+    <!-- ===== MODAL RESEP ===== -->
+    <div class="modal-overlay" id="recipeModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <h2 id="modalTitle">Nama Menu</h2>
+            <div class="modal-time" id="modalTime">Waktu Makan</div>
+            <div class="modal-ingredients" id="modalIngredients">
+                <h4 id="modalIngredLabel">🥕 Bahan-bahan:</h4>
+                <ul></ul>
+            </div>
+            <div class="modal-steps" id="modalSteps">
+                <h4 id="modalStepsLabel">👩‍🍳 Cara Masak:</h4>
+                <ol></ol>
+            </div>
+            <div id="modalCalories" style="margin-top:12px;font-weight:600;color:#e65100;"></div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 🔥 FIREBASE CONFIG
+        // ============================================================
+        // TODO: Ganti dengan konfigurasi Firebase Anda dari console.firebase.google.com
+        const firebaseConfig = {
+            apiKey: "AIzaSyXXXXXXXXXXXXXX",
+            authDomain: "your-project.firebaseapp.com",
+            projectId: "your-project",
+            storageBucket: "your-project.appspot.com",
+            messagingSenderId: "123456789",
+            appId: "1:123456789:web:abcdef"
+        };
+
+        // ============================================================
+        // INISIALISASI FIREBASE
+        // ============================================================
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        // ============================================================
+        // DATA MENU 7 HARI
+        // ============================================================
+        const menuData = [{
+            day: "Senin",
+            sub: "Awali pekan dengan energi",
+            diet: "all",
+            meals: [{
+                icon: "🌅",
+                time: "Sarapan",
+                food: "Oatmeal + Pisang + Madu + Susu rendah lemak",
+                calories: 320,
+                ingredients: ["50g oatmeal", "1 pisang", "1 sdm madu", "200ml susu rendah lemak"],
+                steps: ["Rebus oatmeal dengan air/susu hingga matang", "Iris pisang di atasnya", "Siram dengan madu"]
+            }, {
+                icon: "🍚",
+                time: "Makan Siang",
+                food: "Nasi merah + Ayam panggang + Brokoli rebus + Wortel",
+                calories: 480,
+                ingredients: ["150g nasi merah", "100g ayam fillet", "100g brokoli", "1 wortel", "Bumbu panggang"],
+                steps: ["Panggang ayam dengan bumbu hingga matang", "Rebus brokoli dan wortel",
+                    "Sajikan dengan nasi merah"
+                ]
+            }, {
+                icon: "🍎",
+                time: "Camilan",
+                food: "1 Apel + 5 Almond",
+                calories: 120,
+                ingredients: ["1 apel", "5 butir almond"],
+                steps: ["Cuci apel", "Siapkan almond sebagai camilan"]
+            }, {
+                icon: "🌙",
+                time: "Makan Malam",
+                food: "Sup ayam bening + Tahu + Bayam",
+                calories: 210,
+                ingredients: ["100g dada ayam", "2 potong tahu", "1 ikat bayam", "Bawang putih, garam"],
+                steps: ["Rebus ayam dengan bawang putih", "Masukkan tahu dan bayam", "Tambahkan garam secukupnya"]
+            }]
+        }, {
+            day: "Selasa",
+            sub: "Protein & sayur segar",
+            diet: "all",
+            meals: [{
+                icon: "🌅",
+                time: "Sarapan",
+                food: "Telur dadar 2 butir + Roti gandum + Tomat",
+                calories: 290,
+                ingredients: ["2 telur", "2 lembar roti gandum", "1 tomat", "Sedikit minyak"],
+                steps: ["Kocok telur, dadar di teflon", "Panggang roti gandum", "Iris tomat sebagai pelengkap"]
+            }, {
+                icon: "🍚",
+                time: "Makan Siang",
+                food: "Nasi merah + Ikan tuna bakar + Salad sayur",
+                calories: 450,
+                ingredients: ["150g nasi merah", "100g tuna", "Selada, timun, tomat", "Jeruk nipis"],
+                steps: ["Bakar tuna dengan sedikit minyak", "Potong sayuran untuk salad", "Sajikan dengan nasi merah"]
+            }, {
+                icon: "🍊",
+                time: "Camilan",
+                food: "1 Jeruk + 1 genggam kacang tanah rebus",
+                calories: 130,
+                ingredients: ["1 jeruk", "30g kacang tanah rebus"],
+                steps: ["Kupas jeruk", "Siapkan kacang rebus"]
+            }, {
+                icon: "🌙",
+                time: "Makan Malam",
+                food: "Tumis jamur + Brokoli + Wortel + Telur puyuh",
+                calories: 200,
+                ingredients: ["100g jamur", "100g brokoli", "1 wortel", "5 telur puyuh", "Bawang putih"],
+                steps: ["Tumis bawang putih", "Masukkan jamur, brokoli, wortel", "Tambahkan telur puyuh rebus"]
+            }]
+        }, {
+            day: "Rabu",
+            sub: "Smoothie & sup hangat",
+            diet: "vegetarian",
+            meals: [{
+                icon: "🌅",
+                time: "Sarapan",
+                food: "Smoothie (Pisang + Bayam + Yogurt + Madu)",
+                calories: 260,
+                ingredients: ["1 pisang", "1 genggam bayam", "150ml yogurt", "1 sdm madu"],
+                steps: ["Blender semua bahan hingga halus", "Tuang ke gelas, sajikan dingin"]
+            }, {
+                icon: "🍚",
+                time: "Makan Siang",
+                food: "Nasi merah + Tempe bacem + Kacang panjang",
+                calories: 420,
+                ingredients: ["150g nasi merah", "2 potong tempe", "100g kacang panjang", "Bumbu bacem"],
+                steps: ["Rebus tempe dengan bumbu bacem", "Tumis kacang panjang", "Sajikan dengan nasi merah"]
+            }, {
+                icon: "🥭",
+                time: "Camilan",
+                food: "Pepaya + 3 Kurma",
+                calories: 110,
+                ingredients: ["1 potong pepaya", "3 kurma"],
+                steps: ["Potong pepaya", "Siapkan kurma"]
+            }, {
+                icon: "🌙",
+                time: "Makan Malam",
+                food: "Sup labu kuning + Tahu kukus + Sawi",
+                calories: 190,
+                ingredients: ["100g labu kuning", "2 potong tahu", "1 ikat sawi", "Bawang putih"],
+                steps: ["Rebus labu hingga lembut, blender", "Kukus tahu", "Rebus sawi"]
+            }]
+        }, {
+            day: "Kamis",
+            sub: "Kenyang dengan bubur & tempe",
+            diet: "all",
+            meals: [{
+                icon: "🌅",
+                time: "Sarapan",
+                food: "Bubur ayam + Telur + Daun bawang",
+                calories: 300,
+                ingredients: ["100g beras", "50g ayam suwir", "1 telur", "Daun bawang"],
+                steps: ["Masak bubur hingga lembut", "Tambahkan ayam suwir", "Taburi telur rebus dan daun bawang"]
+            }, {
+                icon: "🍚",
+                time: "Makan Siang",
+                food: "Nasi merah + Ayam suwir pedas + Tumis buncis",
+                calories: 460,
+                ingredients: ["150g nasi merah", "100g ayam", "100g buncis", "Bumbu pedas"],
+                steps: ["Suwir ayam, tumis dengan bumbu", "Tumis buncis", "Sajikan dengan nasi merah"]
+            }, {
+                icon: "🍐",
+                time: "Camilan",
+                food: "Pir + 5 Kacang mete",
+                calories: 125,
+                ingredients: ["1 pir", "5 kacang mete"],
+                steps: ["Cuci pir", "Siapkan kacang mete"]
+            }, {
+                icon: "🌙",
+                time: "Makan Malam",
+                food: "Tahu + Tempe bacem + Lalapan",
+                calories: 195,
+                ingredients: ["2 potong tahu", "2 potong tempe", "Mentimun, kemangi"],
+                steps: ["Bacem tahu dan tempe", "Sajikan dengan lalapan"]
+            }]
+        }, {
+            day: "Jumat",
+            sub: "Ikan bakar & sayur asem",
+            diet: "lowcarb",
+            meals: [{
+                icon: "🌅",
+                time: "Sarapan",
+                food: "Roti gandum + Selai kacang + Irisan pisang",
+                calories: 280,
+                ingredients: ["2 roti gandum", "2 sdm selai kacang", "1 pisang"],
+                steps: ["Olesi roti dengan selai kacang", "Iris pisang di atasnya"]
+            }, {
+                icon: "🍚",
+                time: "Makan Siang",
+                food: "Ikan gurame bakar + Sambal dabu-dabu + Sayur asem",
+                calories: 430,
+                ingredients: ["100g gurame", "Tomat, cabai, bawang", "Sayur asem (kacang, jagung)"],
+                steps: ["Bakar gurame", "Buat sambal dabu-dabu", "Rebus sayur asem"]
+            }, {
+                icon: "🥭",
+                time: "Camilan",
+                food: "Mangga + 1 genggam edamame",
+                calories: 115,
+                ingredients: ["1 mangga kecil", "30g edamame"],
+                steps: ["Potong mangga", "Rebus edamame"]
+            }, {
+                icon: "🌙",
+                time: "Makan Malam",
+                food: "Omelet sayur + Sup tomat",
+                calories: 185,
+                ingredients: ["2 telur", "Wortel, bayam, jagung", "Tomat, bawang"],
+                steps: ["Kocok telur dengan sayuran", "Dadar hingga matang", "Rebus sup tomat"]
+            }]
+        }, {
+            day: "Sabtu",
+            sub: "Nasi goreng sehat & capcay",
+            diet: "all",
+            meals: [{
+                icon: "🌅",
+                time: "Sarapan",
+                food: "Nasi goreng (nasi merah) + Telur + Acar timun",
+                calories: 340,
+                ingredients: ["150g nasi merah", "1 telur", "1 timun", "Bawang, kecap"],
+                steps: ["Tumis bawang", "Masukkan nasi dan telur", "Sajikan dengan acar timun"]
+            }, {
+                icon: "🍚",
+                time: "Makan Siang",
+                food: "Nasi merah + Cumi suwir + Tumis kangkung",
+                calories: 440,
+                ingredients: ["150g nasi merah", "100g cumi", "1 ikat kangkung", "Bawang, cabai"],
+                steps: ["Suwir cumi, tumis dengan bumbu", "Tumis kangkung", "Sajikan dengan nasi merah"]
+            }, {
+                icon: "🍏",
+                time: "Camilan",
+                food: "Jambu biji + 4 Almond",
+                calories: 110,
+                ingredients: ["1 jambu biji", "4 almond"],
+                steps: ["Cuci jambu", "Siapkan almond"]
+            }, {
+                icon: "🌙",
+                time: "Makan Malam",
+                food: "Capcay sayur + Tahu kukus + Kuah kaldu",
+                calories: 200,
+                ingredients: ["Wortel, brokoli, sawi", "2 tahu", "Kaldu ayam"],
+                steps: ["Tumis sayuran capcay", "Kukus tahu", "Siram dengan kuah kaldu"]
+            }]
+        }, {
+            day: "Minggu",
+            sub: "Pancake & ayam bakar madu",
+            diet: "all",
+            meals: [{
+                icon: "🌅",
+                time: "Sarapan",
+                food: "Pancake pisang (gandum + pisang + telur + madu)",
+                calories: 310,
+                ingredients: ["100g tepung gandum", "1 pisang", "1 telur", "1 sdm madu"],
+                steps: ["Campur semua bahan", "Panggang di teflon", "Siram dengan madu"]
+            }, {
+                icon: "🍚",
+                time: "Makan Siang",
+                food: "Nasi merah + Ayam bakar madu + Urap sayur",
+                calories: 470,
+                ingredients: ["150g nasi merah", "100g ayam", "Kelapa parut", "Sayuran (bayam, taoge)"],
+                steps: ["Bakar ayam dengan madu", "Buat urap dari sayuran", "Sajikan dengan nasi merah"]
+            }, {
+                icon: "🍓",
+                time: "Camilan",
+                food: "Buah naga + Yogurt plain",
+                calories: 105,
+                ingredients: ["1 buah naga", "150ml yogurt plain"],
+                steps: ["Potong buah naga", "Campur dengan yogurt"]
+            }, {
+                icon: "🌙",
+                time: "Makan Malam",
+                food: "Sup sayur bening + Telur rebus",
+                calories: 180,
+                ingredients: ["Wortel, jagung, bayam", "1 telur"],
+                steps: ["Rebus sayuran hingga matang", "Tambahkan telur rebus"]
+            }]
+        }];
+
+        // ============================================================
+        // TIPS MINUM
+        // ============================================================
+        const drinkTips = [
+            "Pagi (bangun) : 1–2 gelas air putih hangat",
+            "Sebelum makan : 1 gelas air (jangan terlalu banyak)",
+            "Siang : Air putih / infused water (mentimun+lemon)",
+            "Sore : Teh herbal (chamomile/jahe) tanpa gula",
+            "Malam (setelah jam 7) : Kurangi, cukup 1 gelas kecil"
+        ];
+
+        // ============================================================
+        // MULTI LANGUAGE
+        // ============================================================
+        let currentLang = 'id';
+
+        const translations = {
+            id: {
+                appTitle: '🍽️ Menu Sehat 7 Hari',
+                appSubtitle: 'Seimbang • Praktis • Cocok untuk Semua Usia',
+                appBadge: '✨ Konsistensi > Intensitas',
+                darkMode: '🌙 Mode Gelap',
+                lightMode: '☀️ Mode Terang',
+                print: '🖨️ Cetak Menu',
+                shopping: '🛒 Daftar Belanja',
+                pdf: '📤 Export PDF',
+                profileName: '👤 Nama:',
+                profileWeight: '⚖️ Berat Badan:',
+                profileGoal: '🎯 Tujuan:',
+                goalMaintain: 'Menjaga Berat Badan',
+                goalLose: 'Menurunkan Berat Badan',
+                goalGain: 'Menaikkan Berat Badan',
+                profileSave: '💾 Simpan Profil',
+                chartTitle: '📊 Grafik Kalori Mingguan',
+                dietLabel: '🥗 Diet:',
+                dietAll: 'Semua',
+                dietVegetarian: 'Vegetarian',
+                dietLowcarb: 'Rendah Karbo',
+                portionLabel: '📏 Porsi:',
+                portionSmall: 'Kecil (75%)',
+                portionNormal: 'Normal (100%)',
+                portionLarge: 'Besar (125%)',
+                reminderTitle: '🔔 Pengingat Makan',
+                reminderSet: 'Atur waktu:',
+                reminderSetBtn: '⏰ Set Pengingat',
+                reminderClearBtn: '✕ Hapus',
+                reminderStatus: 'Belum ada pengingat diatur.',
+                reminderStatusSet: '⏰ Pengingat diatur untuk jam {time} setiap hari.',
+                notifText: '🔔 Aktifkan notifikasi untuk pengingat makan!',
+                notifAllow: 'Izinkan Notifikasi',
+                modalIngred: '🥕 Bahan-bahan:',
+                modalSteps: '👩‍🍳 Cara Masak:',
+                installText: '📱 Install Aplikasi Menu Sehat',
+                installBtn: 'Install Aplikasi',
+                shareWhatsApp: '💬 WhatsApp',
+                shareFacebook: '📘 Facebook',
+                shareTwitter: '🐦 Twitter',
+                shareCopy: '📋 Copy Link',
+                profileSaved: '✅ Profil tersimpan!',
+                noteSaved: '✅ Catatan tersimpan!',
+                noteDeleted: '🗑️ Catatan dihapus!',
+                reminderSetSuccess: '✅ Pengingat diatur untuk jam {time}!',
+                reminderCleared: '🗑️ Pengingat dihapus!',
+                pdfExported: '📤 PDF berhasil diekspor!',
+                pdfFailed: '❌ Gagal ekspor PDF',
+                notifGranted: '✅ Notifikasi diizinkan!',
+                notifDenied: '❌ Izin notifikasi ditolak',
+                notifUnsupported: '❌ Browser tidak mendukung notifikasi',
+                timeRequired: '⏰ Pilih waktu terlebih dahulu!',
+                permissionRequired: '❌ Izin notifikasi diperlukan. Klik "Izinkan Notifikasi"',
+                shareText: '🍽️ Menu Sehat 7 Hari - Ayo makan sehat! 🥗',
+                shareUrl: 'https://menu-sehat.web.app',
+                daySen: 'Sen',
+                daySel: 'Sel',
+                dayRab: 'Rab',
+                dayKam: 'Kam',
+                dayJum: 'Jum',
+                daySab: 'Sab',
+                dayMin: 'Min',
+                loginGoogle: 'Login dengan Google',
+                logout: '🚪 Logout',
+                notLoggedIn: 'Belum Login',
+                loginDesc: 'Login untuk menyimpan data di cloud',
+                syncLocal: 'Local',
+                syncCloud: '☁️ Cloud',
+                syncSaving: '⏳ Menyimpan...',
+                syncSaved: '✅ Tersimpan'
+            },
+            en: {
+                appTitle: '🍽️ 7-Day Healthy Meal Plan',
+                appSubtitle: 'Balanced • Practical • Suitable for All Ages',
+                appBadge: '✨ Consistency > Intensity',
+                darkMode: '🌙 Dark Mode',
+                lightMode: '☀️ Light Mode',
+                print: '🖨️ Print Menu',
+                shopping: '🛒 Shopping List',
+                pdf: '📤 Export PDF',
+                profileName: '👤 Name:',
+                profileWeight: '⚖️ Weight:',
+                profileGoal: '🎯 Goal:',
+                goalMaintain: 'Maintain Weight',
+                goalLose: 'Lose Weight',
+                goalGain: 'Gain Weight',
+                profileSave: '💾 Save Profile',
+                chartTitle: '📊 Weekly Calorie Chart',
+                dietLabel: '🥗 Diet:',
+                dietAll: 'All',
+                dietVegetarian: 'Vegetarian',
+                dietLowcarb: 'Low Carb',
+                portionLabel: '📏 Portion:',
+                portionSmall: 'Small (75%)',
+                portionNormal: 'Normal (100%)',
+                portionLarge: 'Large (125%)',
+                reminderTitle: '🔔 Meal Reminder',
+                reminderSet: 'Set time:',
+                reminderSetBtn: '⏰ Set Reminder',
+                reminderClearBtn: '✕ Clear',
+                reminderStatus: 'No reminder set.',
+                reminderStatusSet: '⏰ Reminder set for {time} every day.',
+                notifText: '🔔 Enable notifications for meal reminders!',
+                notifAllow: 'Allow Notifications',
+                modalIngred: '🥕 Ingredients:',
+                modalSteps: '👩‍🍳 Instructions:',
+                installText: '📱 Install Healthy Meal App',
+                installBtn: 'Install App',
+                shareWhatsApp: '💬 WhatsApp',
+                shareFacebook: '📘 Facebook',
+                shareTwitter: '🐦 Twitter',
+                shareCopy: '📋 Copy Link',
+                profileSaved: '✅ Profile saved!',
+                noteSaved: '✅ Note saved!',
+                noteDeleted: '🗑️ Note deleted!',
+                reminderSetSuccess: '✅ Reminder set for {time}!',
+                reminderCleared: '🗑️ Reminder cleared!',
+                pdfExported: '📤 PDF exported successfully!',
+                pdfFailed: '❌ Failed to export PDF',
+                notifGranted: '✅ Notifications enabled!',
+                notifDenied: '❌ Notification permission denied',
+                notifUnsupported: '❌ Browser does not support notifications',
+                timeRequired: '⏰ Please select a time first!',
+                permissionRequired: '❌ Notification permission required. Click "Allow Notifications"',
+                shareText: '🍽️ 7-Day Healthy Meal Plan - Let\'s eat healthy! 🥗',
+                shareUrl: 'https://menu-sehat.web.app',
+                daySen: 'Mon',
+                daySel: 'Tue',
+                dayRab: 'Wed',
+                dayKam: 'Thu',
+                dayJum: 'Fri',
+                daySab: 'Sat',
+                dayMin: 'Sun',
+                loginGoogle: 'Login with Google',
+                logout: '🚪 Logout',
+                notLoggedIn: 'Not Logged In',
+                loginDesc: 'Login to save data to cloud',
+                syncLocal: 'Local',
+                syncCloud: '☁️ Cloud',
+                syncSaving: '⏳ Saving...',
+                syncSaved: '✅ Saved'
+            }
+        };
+
+        function t(key) {
+            return translations[currentLang][key] || key;
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'id' ? 'en' : 'id';
+            applyLanguage();
+            localStorage.setItem('language', currentLang);
+        }
+
+        function applyLanguage() {
+            document.getElementById('appTitle').textContent = t('appTitle');
+            document.getElementById('appSubtitle').textContent = t('appSubtitle');
+            document.getElementById('appBadge').textContent = t('appBadge');
+            document.getElementById('darkModeBtn').textContent = isDarkMode ? t('lightMode') : t('darkMode');
+            document.getElementById('printBtn').textContent = t('print');
+            document.getElementById('shoppingBtn').textContent = t('shopping');
+            document.getElementById('pdfBtn').textContent = t('pdf');
+            document.getElementById('profileNameLabel').textContent = t('profileName');
+            document.getElementById('profileWeightLabel').textContent = t('profileWeight');
+            document.getElementById('profileGoalLabel').textContent = t('profileGoal');
+            document.getElementById('goalMaintain').textContent = t('goalMaintain');
+            document.getElementById('goalLose').textContent = t('goalLose');
+            document.getElementById('goalGain').textContent = t('goalGain');
+            document.getElementById('profileSaveBtn').textContent = t('profileSave');
+            document.getElementById('chartTitle').textContent = t('chartTitle');
+            document.getElementById('dietLabel').innerHTML =
+                `${t('dietLabel')} <select id="dietFilter" onchange="applyFilter()">
+                    <option value="all" id="dietAll">${t('dietAll')}</option>
+                    <option value="vegetarian" id="dietVegetarian">${t('dietVegetarian')}</option>
+                    <option value="lowcarb" id="dietLowcarb">${t('dietLowcarb')}</option>
+                </select>`;
+            document.getElementById('portionLabel').innerHTML =
+                `${t('portionLabel')} <select id="portionSize" onchange="applyPortion()">
+                    <option value="0.75" id="portionSmall">${t('portionSmall')}</option>
+                    <option value="1" selected id="portionNormal">${t('portionNormal')}</option>
+                    <option value="1.25" id="portionLarge">${t('portionLarge')}</option>
+                </select>`;
+            document.getElementById('reminderTitle').textContent = t('reminderTitle');
+            document.getElementById('reminderSetLabel').textContent = t('reminderSet');
+            document.getElementById('reminderSetBtn').textContent = t('reminderSetBtn');
+            document.getElementById('reminderClearBtn').textContent = t('reminderClearBtn');
+            document.getElementById('notifText').textContent = t('notifText');
+            document.getElementById('notifAllowBtn').textContent = t('notifAllow');
+            document.getElementById('modalIngredLabel').textContent = t('modalIngred');
+            document.getElementById('modalStepsLabel').textContent = t('modalSteps');
+            document.querySelector('.install-text').textContent = t('installText');
+            document.querySelector('.install-btn').textContent = t('installBtn');
+
+            document.getElementById('loginBtn').innerHTML = `<span>🔑</span> ${t('loginGoogle')}`;
+            document.getElementById('logoutBtn').textContent = t('logout');
+
+            document.getElementById('daySen').textContent = t('daySen');
+            document.getElementById('daySel').textContent = t('daySel');
+            document.getElementById('dayRab').textContent = t('dayRab');
+            document.getElementById('dayKam').textContent = t('dayKam');
+            document.getElementById('dayJum').textContent = t('dayJum');
+            document.getElementById('daySab').textContent = t('daySab');
+            document.getElementById('dayMin').textContent = t('dayMin');
+
+            document.querySelectorAll('.share-btn').forEach(btn => {
+                if (btn.classList.contains('whatsapp')) btn.textContent = t('shareWhatsApp');
+                if (btn.classList.contains('facebook')) btn.textContent = t('shareFacebook');
+                if (btn.classList.contains('twitter')) btn.textContent = t('shareTwitter');
+                if (btn.classList.contains('copy')) btn.textContent = t('shareCopy');
+            });
+
+            updateReminderStatus();
+            renderMenu(currentDay);
+        }
+
+        function updateReminderStatus() {
+            const saved = localStorage.getItem('reminderTime');
+            if (saved) {
+                document.getElementById('reminderStatus').textContent =
+                    t('reminderStatusSet').replace('{time}', saved);
+            } else {
+                document.getElementById('reminderStatus').textContent = t('reminderStatus');
+            }
+        }
+
+        // ============================================================
+        // STATE
+        // ============================================================
+        let currentDay = 0;
+        let currentFilter = 'all';
+        let currentPortion = 1;
+        let isDarkMode = false;
+        let reminderInterval = null;
+        let chartInstance = null;
+        let currentUser = null;
+        let isSyncing = false;
+
+        // ============================================================
+        // AUTHENTICATION
+        // ============================================================
+        function loginWithGoogle() {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            auth.signInWithPopup(provider)
+                .then((result) => {
+                    showToast('✅ Login berhasil!');
+                })
+                .catch((error) => {
+                    console.error(error);
+                    showToast('❌ Login gagal: ' + error.message);
+                });
+        }
+
+        function logoutUser() {
+            auth.signOut().then(() => {
+                showToast('✅ Logout berhasil');
+            }).catch((error) => {
+                showToast('❌ Logout gagal: ' + error.message);
+            });
+        }
+
+        function updateAuthUI(user) {
+            currentUser = user;
+            const avatar = document.getElementById('userAvatar');
+            const displayName = document.getElementById('userDisplayName');
+            const email = document.getElementById('userEmail');
+            const loginBtn = document.getElementById('loginBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const syncStatus = document.getElementById('syncStatus');
+
+            if (user) {
+                avatar.textContent = user.displayName ? user.displayName.charAt(0).toUpperCase() : '👤';
+                displayName.textContent = user.displayName || 'Pengguna';
+                email.textContent = user.email || '';
+                loginBtn.style.display = 'none';
+                logoutBtn.style.display = 'inline-block';
+                syncStatus.style.display = 'flex';
+
+                loadFromCloud();
+            } else {
+                avatar.textContent = '👤';
+                displayName.textContent = t('notLoggedIn');
+                email.textContent = t('loginDesc');
+                loginBtn.style.display = 'inline-block';
+                logoutBtn.style.display = 'none';
+                syncStatus.style.display = 'none';
+
+                loadFromLocal();
+            }
+        }
+
+        auth.onAuthStateChanged((user) => {
+            updateAuthUI(user);
+        });
+
+        // ============================================================
+        // LOCAL STORAGE (Fallback)
+        // ============================================================
+        function getNotesLocal() {
+            try {
+                return JSON.parse(localStorage.getItem('menuNotes')) || {};
+            } catch { return {}; }
+        }
+
+        function saveNotesLocal(notes) {
+            localStorage.setItem('menuNotes', JSON.stringify(notes));
+        }
+
+        function getProfileLocal() {
+            try {
+                return JSON.parse(localStorage.getItem('userProfile')) || {};
+            } catch { return {}; }
+        }
+
+        function saveProfileLocal(profile) {
+            localStorage.setItem('userProfile', JSON.stringify(profile));
+        }
+
+        // ============================================================
+        // CLOUD STORAGE (Firebase)
+        // ============================================================
+        async function saveToCloud() {
+            if (!currentUser) return;
+            if (isSyncing) return;
+
+            isSyncing = true;
+            document.getElementById('syncText').textContent = t('syncSaving');
+            document.getElementById('syncText').className = 'syncing';
+
+            try {
+                const notes = getNotesLocal();
+                const profile = getProfileLocal();
+
+                await db.collection('users').doc(currentUser.uid).set({
+                    notes: notes,
+                    profile: profile,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+
+                document.getElementById('syncText').textContent = t('syncSaved');
+                document.getElementById('syncText').className = 'synced';
+                showToast('☁️ Data tersimpan di cloud!');
+            } catch (error) {
+                console.error('Save to cloud error:', error);
+                document.getElementById('syncText').textContent = '❌ Gagal sync';
+                showToast('❌ Gagal menyimpan ke cloud: ' + error.message);
+            }
+
+            isSyncing = false;
+        }
+
+        async function loadFromCloud() {
+            if (!currentUser) return;
+
+            try {
+                const doc = await db.collection('users').doc(currentUser.uid).get();
+                if (doc.exists) {
+                    const data = doc.data();
+                    if (data.notes) {
+                        saveNotesLocal(data.notes);
+                    }
+                    if (data.profile) {
+                        saveProfileLocal(data.profile);
+                        document.getElementById('userName').value = data.profile.name || 'Pengguna Sehat';
+                        document.getElementById('userWeight').value = data.profile.weight || 65;
+                        document.getElementById('userGoal').value = data.profile.goal || 'maintain';
+                    }
+                    showToast('☁️ Data dimuat dari cloud!');
+                    renderMenu(currentDay);
+                }
+            } catch (error) {
+                console.error('Load from cloud error:', error);
+                showToast('❌ Gagal memuat dari cloud: ' + error.message);
+            }
+        }
+
+        function loadFromLocal() {
+            const profile = getProfileLocal();
+            if (profile.name) {
+                document.getElementById('userName').value = profile.name || 'Pengguna Sehat';
+                document.getElementById('userWeight').value = profile.weight || 65;
+                document.getElementById('userGoal').value = profile.goal || 'maintain';
+            }
+            renderMenu(currentDay);
+        }
+
+        // ============================================================
+        // SAVE PROFILE
+        // ============================================================
+        function saveProfile() {
+            const name = document.getElementById('userName').value || 'Pengguna Sehat';
+            const weight = document.getElementById('userWeight').value || 65;
+            const goal = document.getElementById('userGoal').value;
+
+            const profile = { name, weight, goal };
+            saveProfileLocal(profile);
+
+            if (currentUser) {
+                saveToCloud();
+            }
+
+            document.getElementById('profileStatus').textContent = t('profileSaved');
+            setTimeout(() => { document.getElementById('profileStatus').textContent = ''; }, 3000);
+        }
+
+        // ============================================================
+        // SAVE NOTE
+        // ============================================================
+        function saveNoteForDay(dayIndex) {
+            const note = document.getElementById('noteTextarea').value;
+            const notes = getNotesLocal();
+            const dayName = menuData[dayIndex].day;
+            notes[dayName] = note;
+            saveNotesLocal(notes);
+
+            if (currentUser) {
+                saveToCloud();
+            }
+
+            showToast(t('noteSaved'));
+        }
+
+        function deleteNoteForDay(dayIndex) {
+            const notes = getNotesLocal();
+            const dayName = menuData[dayIndex].day;
+            delete notes[dayName];
+            saveNotesLocal(notes);
+
+            if (currentUser) {
+                saveToCloud();
+            }
+
+            document.getElementById('noteTextarea').value = '';
+            showToast(t('noteDeleted'));
+        }
+
+        function loadNote(dayIndex) {
+            const notes = getNotesLocal();
+            const dayName = menuData[dayIndex].day;
+            return notes[dayName] || '';
+        }
+
+        // ============================================================
+        // GRAFIK KALORI
+        // ============================================================
+        function updateChart() {
+            const ctx = document.getElementById('calorieChart').getContext('2d');
+
+            const labels = menuData.map(d => d.day.substring(0, 3));
+            const data = menuData.map(d => {
+                return d.meals.reduce((sum, m) => sum + Math.round(m.calories * currentPortion), 0);
+            });
+
+            const colors = data.map((val, i) => {
+                if (i === currentDay) return '#2e7d32';
+                return isDarkMode ? '#66bb6a' : '#81c784';
+            });
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: currentLang === 'id' ? 'Kalori (kkal)' : 'Calories (kcal)',
+                        data: data,
+                        backgroundColor: colors,
+                        borderColor: isDarkMode ? '#43a047' : '#2e7d32',
+                        borderWidth: 2,
+                        borderRadius: 8,
+                        maxBarThickness: 40
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            labels: {
+                                color: isDarkMode ? '#e8f5e9' : '#1e3a2f',
+                                font: { size: 12, weight: 'bold' }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: isDarkMode ? '#aaa' : '#666',
+                                callback: function(value) {
+                                    return value + ' kkal';
+                                }
+                            },
+                            grid: {
+                                color: isDarkMode ? '#3a5a3e' : '#e0e0e0'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: isDarkMode ? '#aaa' : '#666',
+                                font: { weight: 'bold' }
+                            },
+                            grid: {
+                                color: isDarkMode ? '#3a5a3e' : '#e0e0e0'
+                            }
+                        }
+                    },
+                    onClick: function(e, elements) {
+                        if (elements.length > 0) {
+                            const idx = elements[0].index;
+                            currentDay = idx;
+                            renderMenu(idx);
+                            document.querySelector('.menu-card').scrollIntoView({ behavior: 'smooth',
+                                block: 'start' });
+                        }
+                    }
+                }
+            });
+        }
+
+        // ============================================================
+        // SHARE
+        // ============================================================
+        function getShareText() {
+            const name = document.getElementById('userName').value || 'Pengguna Sehat';
+            const today = menuData[currentDay].day;
+            const totalCal = menuData[currentDay].meals.reduce((sum, m) => sum + Math.round(m.calories *
+            currentPortion), 0);
+            return `${t('shareText')}\n\n📅 ${today}\n🔥 Total Kalori: ${totalCal} kkal\n${t('shareUrl')}`;
+        }
+
+        function shareToWhatsApp() {
+            const text = encodeURIComponent(getShareText());
+            window.open(`https://wa.me/?text=${text}`, '_blank');
+        }
+
+        function shareToFacebook() {
+            const text = encodeURIComponent(getShareText());
+            window.open(`https://www.facebook.com/sharer/sharer.php?quote=${text}`, '_blank');
+        }
+
+        function shareToTwitter() {
+            const text = encodeURIComponent(getShareText());
+            window.open(`https://twitter.com/intent/tweet?text=${text}`, '_blank');
+        }
+
+        function copyShareLink() {
+            const text = getShareText();
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('📋 Link berhasil disalin!');
+            }).catch(() => {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast('📋 Link berhasil disalin!');
+            });
+        }
+
+        // ============================================================
+        // RENDER MENU
+        // ============================================================
+        function renderMenu(dayIndex) {
+            const data = menuData[dayIndex];
+            const container = document.getElementById('menuContent');
+
+            if (!data) return;
+
+            let filteredMeals = data.meals;
+            if (currentFilter === 'vegetarian' && data.diet !== 'vegetarian' && data.diet !== 'all') {
+                filteredMeals = [];
+            } else if (currentFilter === 'lowcarb' && data.diet !== 'lowcarb' && data.diet !== 'all') {
+                filteredMeals = [];
+            }
+
+            const totalCal = filteredMeals.reduce((sum, m) => sum + Math.round(m.calories * currentPortion), 0);
+
+            let html = `
+                <div class="menu-card fade-in">
+                    <div class="day-title">📅 ${data.day}</div>
+                    <div class="day-sub">${data.sub}</div>
+                    <div class="total-calories">🔥 Total Kalori: ${totalCal} kkal (${Math.round(currentPortion * 100)}% porsi)</div>
+                    ${filteredMeals.map((m, idx) => `
+                        <div class="menu-item" onclick="openModal(${dayIndex}, ${idx})">
+                            <div class="icon">${m.icon}</div>
+                            <div class="content">
+                                <div class="time">${m.time} (klik untuk resep)</div>
+                                <div class="food">${m.food}</div>
+                                <div class="calories">🔥 <span>${Math.round(m.calories * currentPortion)} kkal</span></div>
+                            </div>
+                        </div>
+                    `).join('')}
+                    <div class="note-section">
+                        <h4 style="margin-bottom:8px;color:#ffb300;">📝 Catatan Pribadi</h4>
+                        <textarea id="noteTextarea" placeholder="Tulis catatan untuk hari ini...">${loadNote(dayIndex)}</textarea>
+                        <div class="note-actions">
+                            <button class="btn-save-note" onclick="saveNoteForDay(${dayIndex})">💾 Simpan Catatan</button>
+                            <button class="btn-delete-note" onclick="deleteNoteForDay(${dayIndex})">🗑️ Hapus</button>
+                            ${currentUser ? `<button class="btn-sync-note" onclick="saveToCloud()">☁️ Sync</button>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            html += `
+                <div class="drink-tips fade-in">
+                    <h4>💧 Tips Minum Hari Ini</h4>
+                    <ul>
+                        ${drinkTips.map(t => `<li>${t}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+
+            container.innerHTML = html;
+
+            document.querySelectorAll('.day-btn').forEach((btn, i) => {
+                btn.classList.toggle('active', i === dayIndex);
+            });
+
+            document.querySelectorAll('.day-btn').forEach((btn, i) => {
+                const dayData = menuData[i];
+                if (currentFilter === 'all' || dayData.diet === 'all' || dayData.diet === currentFilter) {
+                    btn.classList.remove('hidden-day');
+                } else {
+                    btn.classList.add('hidden-day');
+                }
+            });
+
+            updateChart();
+        }
+
+        // ============================================================
+        // TOAST
+        // ============================================================
+        function showToast(message) {
+            let toast = document.getElementById('toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'toast';
+                toast.style.cssText = `
+                    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+                    background: #2e7d32; color: white; padding: 12px 28px;
+                    border-radius: 30px; font-weight: 600; z-index: 9999;
+                    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+                    transition: all 0.3s ease; opacity: 0;
+                    font-family: 'Segoe UI', sans-serif; max-width: 90%;
+                    text-align: center;
+                `;
+                document.body.appendChild(toast);
+            }
+            toast.textContent = message;
+            toast.style.opacity = '1';
+            toast.style.transform = 'translateX(-50%) translateY(0)';
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(-50%) translateY(20px)';
+            }, 2500);
+        }
+
+        // ============================================================
+        // FILTER
+        // ============================================================
+        function applyFilter() {
+            currentFilter = document.getElementById('dietFilter').value;
+            renderMenu(currentDay);
+        }
+
+        function applyPortion() {
+            currentPortion = parseFloat(document.getElementById('portionSize').value);
+            renderMenu(currentDay);
+        }
+
+        // ============================================================
+        // MODAL RESEP
+        // ============================================================
+        function openModal(dayIndex, mealIndex) {
+            const data = menuData[dayIndex];
+            const meal = data.meals[mealIndex];
+            if (!meal) return;
+
+            document.getElementById('modalTitle').textContent = meal.food;
+            document.getElementById('modalTime').textContent = `⏰ ${meal.time} • ${data.day}`;
+
+            const ingredList = document.querySelector('#modalIngredients ul');
+            ingredList.innerHTML = meal.ingredients.map(i => `<li>${i}</li>`).join('');
+
+            const stepsList = document.querySelector('#modalSteps ol');
+            stepsList.innerHTML = meal.steps.map(s => `<li>${s}</li>`).join('');
+
+            document.getElementById('modalCalories').textContent =
+                `🔥 ${Math.round(meal.calories * currentPortion)} kkal per porsi (${Math.round(currentPortion * 100)}% porsi)`;
+
+            document.getElementById('recipeModal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('recipeModal').classList.remove('show');
+        }
+
+        document.getElementById('recipeModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // ============================================================
+        // DARK MODE
+        // ============================================================
+        function toggleDarkMode() {
+            isDarkMode = !isDarkMode;
+            document.body.classList.toggle('dark-mode', isDarkMode);
+            document.getElementById('darkModeBtn').textContent = isDarkMode ? t('lightMode') : t('darkMode');
+            localStorage.setItem('darkMode', JSON.stringify(isDarkMode));
+            updateChart();
+        }
+
+        // ============================================================
+        // CETAK MENU
+        // ============================================================
+        function printMenu() {
+            const originalContent = document.getElementById('menuContent').innerHTML;
+            let allDaysHtml = '';
+
+            menuData.forEach((data, idx) => {
+                const filteredMeals = data.meals;
+                const totalCal = filteredMeals.reduce((sum, m) => sum + Math.round(m.calories * currentPortion),
+                0);
+                allDaysHtml += `
+                    <div class="menu-card" style="page-break-inside:avoid;border-left-color:#2e7d32;">
+                        <div class="day-title">📅 ${data.day}</div>
+                        <div class="day-sub">${data.sub}</div>
+                        <div class="total-calories">🔥 Total Kalori: ${totalCal} kkal</div>
+                        ${filteredMeals.map(m => `
+                            <div class="menu-item" style="border-bottom:1px solid #eee;">
+                                <div class="icon">${m.icon}</div>
+                                <div class="content">
+                                    <div class="time">${m.time}</div>
+                                    <div class="food">${m.food}</div>
+                                    <div class="calories">🔥 ${Math.round(m.calories * currentPortion)} kkal</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            });
+
+            document.getElementById('menuContent').innerHTML = allDaysHtml;
+            window.print();
+            document.getElementById('menuContent').innerHTML = originalContent;
+            renderMenu(currentDay);
+        }
+
+        // ============================================================
+        // EXPORT PDF
+        // ============================================================
+        function exportPDF() {
+            const element = document.getElementById('menuContent');
+            const originalContent = element.innerHTML;
+
+            let allDaysHtml = '';
+            const userName = document.getElementById('userName').value || 'Pengguna Sehat';
+            allDaysHtml += `
+                <div style="text-align:center;padding:20px 0;font-size:1.5rem;font-weight:700;color:#2e7d32;">
+                    📋 Menu Sehat 7 Hari - ${userName}
+                </div>
+                <hr style="margin:10px 0 20px 0;border-color:#c8e6c9;">
+            `;
+
+            menuData.forEach((data) => {
+                const filteredMeals = data.meals;
+                const totalCal = filteredMeals.reduce((sum, m) => sum + Math.round(m.calories * currentPortion),
+                0);
+                allDaysHtml += `
+                    <div style="margin-bottom:25px;padding:16px;border-left:6px solid #2e7d32;background:#f9fbf9;border-radius:12px;">
+                        <h3 style="color:#2e7d32;margin-bottom:2px;">📅 ${data.day}</h3>
+                        <div style="color:#888;font-size:0.9rem;margin-bottom:10px;">${data.sub}</div>
+                        <div style="font-weight:600;color:#e65100;margin-bottom:10px;">🔥 Total Kalori: ${totalCal} kkal</div>
+                        ${filteredMeals.map(m => `
+                            <div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #eee;">
+                                <div style="font-size:1.3rem;min-width:36px;">${m.icon}</div>
+                                <div>
+                                    <div style="font-weight:600;color:#2e7d32;font-size:0.85rem;">${m.time}</div>
+                                    <div>${m.food}</div>
+                                    <div style="font-size:0.8rem;color:#888;">🔥 ${Math.round(m.calories * currentPortion)} kkal</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            });
+
+            const notes = getNotesLocal();
+            if (Object.keys(notes).length > 0) {
+                allDaysHtml += `
+                    <hr style="margin:20px 0;border-color:#c8e6c9;">
+                    <h4 style="color:#2e7d32;">📝 Catatan Pribadi</h4>
+                    ${Object.entries(notes).filter(([_, note]) => note).map(([day, note]) => `
+                        <div style="background:#fff8e1;padding:8px 14px;border-radius:8px;margin:4px 0;border-left:4px solid #ffb300;">
+                            <strong>${day}:</strong> ${note}
+                        </div>
+                    `).join('')}
+                `;
+            }
+
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = allDaysHtml;
+            tempDiv.style.padding = '20px';
+            tempDiv.style.fontFamily = "'Segoe UI', sans-serif";
+            document.body.appendChild(tempDiv);
+
+            html2pdf()
+                .set({
+                    margin: 1,
+                    filename: `Menu_Sehat_7_Hari_${userName}.pdf`,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, useCORS: true },
+                    jsPDF: { unit: 'cm', format: 'a4', orientation: 'portrait' }
+                })
+                .from(tempDiv)
+                .save()
+                .then(() => {
+                    document.body.removeChild(tempDiv);
+                    showToast(t('pdfExported'));
+                })
+                .catch((err) => {
+                    document.body.removeChild(tempDiv);
+                    console.error(err);
+                    showToast(t('pdfFailed'));
+                });
+        }
+
+        // ============================================================
+        // DAFTAR BELANJA
+        // ============================================================
+        function showShoppingList() {
+            const container = document.getElementById('shoppingListContainer');
+            const allIngredients = {};
+
+            menuData.forEach(data => {
+                data.meals.forEach(meal => {
+                    meal.ingredients.forEach(ing => {
+                        const key = ing.split(' ').slice(0, 2).join(' ');
+                        if (!allIngredients[key]) {
+                            allIngredients[key] = 0;
+                        }
+                        allIngredients[key]++;
+                    });
+                });
+            });
+
+            let html = `
+                <div class="shopping-list-section fade-in">
+                    <h4>🛒 Daftar Belanja Mingguan</h4>
+                    <p style="color:#888;font-size:0.9rem;margin-bottom:12px;">Centang yang sudah kamu punya:</p>
+                    <div class="shopping-items">
+                        ${Object.keys(allIngredients).sort().map(item => `
+                            <label class="item">
+                                <input type="checkbox"> ${item}
+                            </label>
+                        `).join('')}
+                    </div>
+                    <p style="margin-top:12px;font-size:0.8rem;color:#888;">* Daftar ini dibuat otomatis dari semua menu</p>
+                </div>
+            `;
+
+            container.innerHTML = html;
+            container.style.display = 'block';
+            container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // ============================================================
+        // PENGINGAT MAKAN
+        // ============================================================
+        function requestNotificationPermission() {
+            if ('Notification' in window) {
+                Notification.requestPermission().then(perm => {
+                    if (perm === 'granted') {
+                        document.getElementById('notificationBanner').classList.remove('show');
+                        showToast(t('notifGranted'));
+                        const saved = localStorage.getItem('reminderTime');
+                        if (saved) {
+                            document.getElementById('reminderTime').value = saved;
+                            startReminder(saved);
+                        }
+                    } else {
+                        showToast(t('notifDenied'));
+                    }
+                });
+            } else {
+                showToast(t('notifUnsupported'));
+            }
+        }
+
+        function checkNotificationPermission() {
+            if ('Notification' in window) {
+                if (Notification.permission === 'default') {
+                    document.getElementById('notificationBanner').classList.add('show');
+                } else if (Notification.permission === 'granted') {
+                    document.getElementById('notificationBanner').classList.remove('show');
+                }
+            }
+        }
+
+        function setReminder() {
+            const time = document.getElementById('reminderTime').value;
+            if (!time) {
+                showToast(t('timeRequired'));
+                return;
+            }
+
+            if ('Notification' in window && Notification.permission === 'granted') {
+                startReminder(time);
+                localStorage.setItem('reminderTime', time);
+                document.getElementById('reminderStatus').textContent =
+                    t('reminderStatusSet').replace('{time}', time);
+                showToast(t('reminderSetSuccess').replace('{time}', time));
+            } else if ('Notification' in window && Notification.permission === 'default') {
+                requestNotificationPermission();
+                localStorage.setItem('reminderTime', time);
+            } else {
+                showToast(t('permissionRequired'));
+                document.getElementById('notificationBanner').classList.add('show');
+            }
+        }
+
+        function startReminder(time) {
+            if (reminderInterval) {
+                clearInterval(reminderInterval);
+            }
+
+            reminderInterval = setInterval(() => {
+                const now = new Date();
+                const currentTime = String(now.getHours()).padStart(2, '0') + ':' +
+                    String(now.getMinutes()).padStart(2, '0');
+
+                if (currentTime === time) {
+                    sendNotification();
+                    clearInterval(reminderInterval);
+                    setTimeout(() => {
+                        startReminder(time);
+                    }, 60000);
+                }
+            }, 30000);
+
+            document.getElementById('reminderStatus').textContent =
+                t('reminderStatusSet').replace('{time}', time);
+            localStorage.setItem('reminderTime', time);
+        }
+
+        function sendNotification() {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                const name = document.getElementById('userName').value || 'Pengguna Sehat';
+                new Notification('🍽️ Waktu Makan!', {
+                    body: `Hai ${name}, jangan lupa makan sesuai menu sehat hari ini!`,
+                    icon: '🍽️',
+                    badge: '🥗'
+                });
+            }
+        }
+
+        function clearReminder() {
+            if (reminderInterval) {
+                clearInterval(reminderInterval);
+                reminderInterval = null;
+            }
+            localStorage.removeItem('reminderTime');
+            document.getElementById('reminderStatus').textContent = t('reminderStatus');
+            showToast(t('reminderCleared'));
+        }
+
+        function loadReminder() {
+            const saved = localStorage.getItem('reminderTime');
+            if (saved) {
+                document.getElementById('reminderTime').value = saved;
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    startReminder(saved);
+                }
+            }
+        }
+
+        // ============================================================
+        // PWA INSTALL
+        // ============================================================
+        let deferredPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installBanner').classList.add('show');
+        });
+
+        document.getElementById('installBtn').addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const result = await deferredPrompt.userChoice;
+                if (result.outcome === 'accepted') {
+                    showToast('📱 Aplikasi berhasil diinstall!');
+                }
+                deferredPrompt = null;
+                document.getElementById('installBanner').classList.remove('show');
+            }
+        });
+
+        window.addEventListener('appinstalled', () => {
+            document.getElementById('installBanner').classList.remove('show');
+            showToast('📱 Terima kasih telah menginstall aplikasi!');
+        });
+
+        function closeInstallBanner() {
+            document.getElementById('installBanner').classList.remove('show');
+        }
+
+        // ============================================================
+        // EVENT LISTENER NAV
+        // ============================================================
+        document.getElementById('dayNav').addEventListener('click', (e) => {
+            const btn = e.target.closest('.day-btn');
+            if (!btn) return;
+            const dayIndex = parseInt(btn.dataset.day);
+            currentDay = dayIndex;
+            renderMenu(dayIndex);
+        });
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        try {
+            const lang = localStorage.getItem('language');
+            if (lang) {
+                currentLang = lang;
+            }
+        } catch {}
+
+        loadProfile();
+        checkNotificationPermission();
+        loadReminder();
+
+        try {
+            const dark = JSON.parse(localStorage.getItem('darkMode'));
+            if (dark) {
+                isDarkMode = true;
+                document.body.classList.add('dark-mode');
+                document.getElementById('darkModeBtn').textContent = '☀️ Mode Terang';
+            }
+        } catch {}
+
+        setTimeout(() => {
+            applyLanguage();
+        }, 100);
+
+        renderMenu(0);
+
+        document.querySelectorAll('.day-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const textarea = document.getElementById('noteTextarea');
+                if (textarea) {
+                    saveNoteForDay(currentDay);
+                }
+            });
+        });
+
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                if (chartInstance) {
+                    chartInstance.resize();
+                }
+            }, 200);
+        });
+    </script>
+
+</body>
+</html>
